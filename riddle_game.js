@@ -15,12 +15,11 @@ const setup = () => {
 
   const index = Math.floor(Math.random() * 6);
   const user = { input: "", hasAnswered: false, retryPressed: "" };
+  const result = "";
 
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(screen.width, screen.height, "Puzzle");
   r.SetTargetFPS(screen.fps);
-
-  const result = "";
 
   return { screen, index, user, result, panels };
 };
