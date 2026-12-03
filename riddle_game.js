@@ -1,19 +1,21 @@
 const r = require("raylib");
-const rd = require("./questions");
+const { riddles } = require("./questions");
 
 const setup = () => {
   const screen = {
     width: 800,
     height: 440,
     fps: 60,
+    colour: { r: 121, g: 145, b: 216, a: 100 },
   };
 
-  const panels = {
-    retryPanel: { x: 400, y: 300, width: 100, height: 50 },
-    resultPanel: { x: 200, y: 300, width: 160, height: 50 },
+  const botton = {
+    retry: { x: 400, y: 300, width: 100, height: 50, hasPressed: false },
+    result: { x: 200, y: 300, width: 150, height: 50 },
+    colour: { r: 225, g: 201, b: 116, a: 255 },
   };
 
-  const index = Math.floor(Math.random() * 6);
+  const index = Math.floor(Math.random() * 13);
   const user = { input: "", hasAnswered: false, retryPressed: "" };
   const result = "";
 
@@ -21,17 +23,17 @@ const setup = () => {
   r.InitWindow(screen.width, screen.height, "Puzzle");
   r.SetTargetFPS(screen.fps);
 
-  return { screen, index, user, result, panels };
+  return { screen, index, user, result, botton };
 };
 
 const getUserInput = (user) => {
   const charCode = r.GetCharPressed();
   const letter = String.fromCharCode(charCode);
-  const sholudDelete = user.input.length > 0 && !user.hasAnswered;
+  const shouldDelete = user.input.length > 0 && !user.hasAnswered;
 
   if (charCode > 0 && !user.hasAnswered) user.input += letter;
 
-  if (r.IsKeyPressed(r.KEY_BACKSPACE) && sholudDelete) {
+  if (r.IsKeyPressed(r.KEY_BACKSPACE) && shouldDelete) {
     user.input = user.input.slice(0, -1);
   }
 
@@ -39,84 +41,99 @@ const getUserInput = (user) => {
 };
 
 const isCorrect = (input, index) => {
-  const values =
-    rd.riddles[index].ans[0] ||
-    rd.riddles[index].ans[1] ||
-    rd.riddles[index].ans[2];
-
-  return input === values;
+  return (
+    input === riddles[index].ans[0] ||
+    input === riddles[index].ans[1] ||
+    input === riddles[index].ans[2]
+  );
 };
 
-const getCollide = (x1, x2, y1, y2) => {
+const isMouseInsideBox = (x1, x2, y1, y2) => {
   if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
     const point = r.GetMousePosition();
-    return (point.x > x1 && point.x < x2) || (point.y > y1 && point.y < y2);
+    console.log(point);
+
+    return point.x >= x1 && point.x <= x2 && point.y >= y1 && point.y <= y2;
   }
 };
 
-const retry = (user, result) => {
-  user.retryPressed = result === "incorrect ❌ " ? "Retry" : "";
+const getNewChance = (botton, user) => {
+  const { x, y, width, height } = botton.retry;
+
+  if (isMouseInsideBox(x, x + width, y, y + height)) {
+    user.input = "";
+    user.hasAnswered = false;
+    botton.retry.hasPressed = false;
+  }
+};
+
+const checkRetry = (user, botton) => {
+  console.log(botton.retry.hasPressed);
+  user.retryPressed = botton.retry.hasPressed ? "Retry" : "";
 };
 
 const checkResult = (user, index) => {
-  return isCorrect(user.input, index) ? "correct ✅ " : "incorrect ❌ ";
+  return isCorrect(user.input, index) ? "correct" : "incorrect";
 };
 
-const drawBoxes = (user, result, panels) => {
+const drawBottons = (user, result, botton) => {
   if (user.retryPressed) {
-    r.DrawRectangleRounded(panels.retryPanel, 0.2, 10, {
-      r: 225,
-      g: 201,
-      b: 116,
-      a: 255,
-    });
+    r.DrawRectangleRounded(botton.retry, 0.2, 10, botton.colour);
   }
   if (result) {
-    r.DrawRectangleRounded(panels.resultPanel, 0.2, 10, {
-      r: 225,
-      g: 201,
-      b: 116,
-      a: 255,
-    });
+    r.DrawRectangleRounded(botton.result, 0.2, 10, botton.colour);
   }
 };
 
-const drawText = (index, user, result, panels) => {
+const drawText = (index, user, result, botton) => {
+  const shift = 10;
   r.DrawText(
     result,
-    panels.resultPanel.x + 10,
-    panels.resultPanel.y + 10,
+    botton.result.x + shift,
+    botton.result.y + shift,
     25,
     r.DARKGREEN,
   );
   r.DrawText(
     user.retryPressed,
-    panels.retryPanel.x + 10,
-    panels.retryPanel.y + 10,
+    botton.retry.x + shift,
+    botton.retry.y + shift,
     25,
     r.DARKBROWN,
   );
   r.DrawText(user.input, 100, 200, 25, r.BLACK);
-  r.DrawText(rd.riddles[index].riddle, 70, 100, 35, r.RED);
+  r.DrawText(riddles[index].riddle, 70, 100, 35, r.RED);
 };
 
 const update = (world) => {
   if (r.IsKeyPressed(r.KEY_ENTER)) {
     world.user.hasAnswered = true;
+    world.botton.retry.hasPressed = true;
     world.result = checkResult(world.user, world.index);
   }
 
-  retry(world.user, world.result);
+  checkRetry(world.user, world.botton);
+
+  getNewChance(world.botton, world.user);
+
   world.user.input = getUserInput(world.user);
 };
 
 const draw = (world) => {
   r.BeginDrawing();
 
-  r.ClearBackground({ r: 253, g: 244, b: 205, a: 100 });
+  r.ClearBackground(r.WHITE);
 
-  drawBoxes(world.user, world.result, world.panels);
-  drawText(world.index, world.user, world.result, world.panels);
+  r.DrawRectangleGradientV(
+    0,
+    0,
+    world.screen.width,
+    world.screen.height,
+    world.screen.colour,
+    r.RAYWHITE,
+  );
+  drawBottons(world.user, world.result, world.botton);
+  drawText(world.index, world.user, world.result, world.botton);
 
   r.EndDrawing();
 };
