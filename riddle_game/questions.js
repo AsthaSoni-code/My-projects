@@ -31,7 +31,7 @@ const riddles = [
 
   {
     riddle: "What has many keys but cannot open any door?",
-    ans: ["Piano", "Keyboard"],
+    ans: ["piano", "keyboard"],
   },
 
   {
@@ -56,7 +56,7 @@ const riddles = [
 
   {
     riddle: "What belongs to you but other people use it more than you do?",
-    ans: ["your name", "nickname"],
+    ans: ["my name", "your name", "name"],
   },
 
   {
