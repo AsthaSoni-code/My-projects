@@ -1,5 +1,6 @@
 const r = require("raylib");
 const { riddles } = require("./questions");
+const { drawNextOption, drawRetryOption } = require("./creat_options");
 
 const setup = () => {
   const screen = {
@@ -62,7 +63,6 @@ const isCorrect = (input, index) => {
 const isMouseInsideBox = (x1, x2, y1, y2) => {
   if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
     const point = r.GetMousePosition();
-    console.log(point);
 
     return point.x >= x1 && point.x <= x2 && point.y >= y1 && point.y <= y2;
   }
@@ -93,29 +93,10 @@ const checkResult = (user, index) => {
   return isCorrect(user.input, index) ? "correct" : "incorrect";
 };
 
-const drawRetryOption = (user, botton) => {
-  if (user.shouldRetry) {
-    r.DrawRectangleRounded(botton.retry, 0.2, 10, botton.colour);
-    r.DrawText(
-      "Retry",
-      botton.retry.x + 10,
-      botton.retry.y + 10,
-      25,
-      r.DARKBROWN,
-    );
-  }
-};
-
-const drawNextOption = (user, botton) => {
-  if (user.shouldMoveToNext) {
-    r.DrawRectangleRounded(botton.next, 0.2, 10, botton.colour);
-    r.DrawText("Next", botton.next.x + 10, botton.next.y + 10, 25, r.DARKBROWN);
-  }
-};
-
 const drawBottons = (user, botton) => {
   drawRetryOption(user, botton);
   drawNextOption(user, botton);
+
   if (user.result) {
     r.DrawRectangleRounded(botton.result, 0.2, 10, botton.colour);
   }
