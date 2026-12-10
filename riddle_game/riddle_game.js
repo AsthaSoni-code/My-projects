@@ -1,6 +1,5 @@
 const r = require("raylib");
 const { riddles } = require("./questions");
-const { drawNextOption, drawRetryOption } = require("./creat_options");
 
 const setup = () => {
   const screen = {
@@ -15,8 +14,6 @@ const setup = () => {
     input: "",
     result: "",
     hasAnswered: false,
-    shouldRetry: false,
-    shouldMoveToNext: false,
   };
 
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -53,11 +50,7 @@ const getUserInput = (user) => {
 };
 
 const isCorrect = (input, index) => {
-  return (
-    input === riddles[index].ans[0] ||
-    input === riddles[index].ans[1] ||
-    input === riddles[index].ans[2]
-  );
+  return riddles[index].ans.some((n) => n === input);
 };
 
 const isMouseInsideBox = (x1, x2, y1, y2) => {
@@ -76,57 +69,61 @@ const getNewChance = (botton, user) => {
     user.input = "";
     user.hasAnswered = false;
     user.result = "";
-    user.shouldRetry = false;
-    user.shouldMoveToNext = false;
   }
 };
 
-const checkRetry = (user, index) => {
-  return !isCorrect(user.input, index);
-};
-
-const moveToNext = (user, index) => {
-  return isCorrect(user.input, index);
-};
-
-const checkResult = (user, index) => {
-  return isCorrect(user.input, index) ? "correct" : "incorrect";
-};
-
 const drawBottons = (user, botton) => {
-  drawRetryOption(user, botton);
-  drawNextOption(user, botton);
-
-  if (user.result) {
+  if (user.hasAnswered) {
     r.DrawRectangleRounded(botton.result, 0.2, 10, botton.colour);
+    r.DrawRectangleRounded(botton.next, 0.2, 10, botton.colour);
   }
 };
 
 const drawText = (index, user, botton) => {
   const shift = 10;
 
-  r.DrawText(
-    user.result,
-    botton.result.x + shift,
-    botton.result.y + shift,
-    25,
-    r.DARKGREEN,
-  );
-
-  r.DrawText(user.input, 100, 200, 30, r.GOLD);
+  r.DrawText(user.input, 200, 200, 30, r.GOLD);
+  r.DrawText("Answer : ", 50, 200, 30, r.WHITE);
   r.DrawText(riddles[index].riddle, 50, 100, 35, r.RAYWHITE);
+
+  if (user.hasAnswered) {
+    if (isCorrect(user.input, index)) {
+      r.DrawText(
+        "correct",
+        botton.result.x + shift,
+        botton.result.y + shift,
+        25,
+        r.DARKGREEN,
+      );
+      r.DrawText(
+        "Next",
+        botton.retry.x + shift,
+        botton.retry.y + shift,
+        25,
+        r.DARKBROWN,
+      );
+    } else {
+      r.DrawText(
+        "incorrect",
+        botton.result.x + shift,
+        botton.result.y + shift,
+        25,
+        r.DARKGREEN,
+      );
+      r.DrawText(
+        "Retry",
+        botton.retry.x + shift,
+        botton.retry.y + shift,
+        25,
+        r.DARKBROWN,
+      );
+    }
+  }
 };
 
 const update = (world) => {
   if (r.IsKeyPressed(r.KEY_ENTER)) {
     world.user.hasAnswered = true;
-    world.user.result = checkResult(world.user, world.index);
-    if (world.user.input) {
-      world.user.shouldRetry = checkRetry(world.user, world.index);
-    }
-    if (world.user.input) {
-      world.user.shouldMoveToNext = moveToNext(world.user, world.index);
-    }
   }
 
   getNewChance(world.botton, world.user);
