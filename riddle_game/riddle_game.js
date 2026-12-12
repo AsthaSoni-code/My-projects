@@ -1,5 +1,6 @@
 const r = require("raylib");
-const { riddles } = require("./questions");
+const { riddleSet } = require("./questions");
+const { drawSuccessfulAttempt, drawFailedAttempt } = require("./draw_ui.js");
 
 const setup = () => {
   const screen = {
@@ -9,10 +10,15 @@ const setup = () => {
     colour: { r: 121, g: 145, b: 216, a: 100 },
   };
 
-  const index = Math.floor(Math.random() * 20);
+  const pickQue = {
+    riddles: [...riddleSet],
+    index: random(0, riddleSet.length),
+  };
+
   const user = {
     input: "",
     result: "",
+    score: 0,
     hasAnswered: false,
   };
 
@@ -21,17 +27,37 @@ const setup = () => {
   r.SetTargetFPS(screen.fps);
   r.InitAudioDevice();
 
-  const botton = {
-    retry: { x: 400, y: 300, width: 100, height: 50 },
-    result: { x: 200, y: 300, width: 150, height: 50 },
-    next: { x: 400, y: 300, width: 100, height: 50 },
+  const button = {
+    retry: {
+      x: screen.width - screen.width / 3,
+      y: screen.height / 1.7,
+      width: 100,
+      height: 50,
+    },
+    result: {
+      x: screen.width / 5.5,
+      y: screen.height / 1.7,
+      width: 150,
+      height: 50,
+    },
+    next: {
+      x: screen.width - screen.width / 3,
+      y: screen.height / 1.7,
+      width: 100,
+      height: 50,
+    },
     colour: { r: 225, g: 201, b: 116, a: 255 },
     click: r.LoadSound("sounds/click sound (1).wav"),
+    isPressedNext: false,
   };
 
   const background = r.LoadTexture("./board.png");
 
-  return { screen, index, user, botton, background };
+  return { screen, pickQue, user, button, background };
+};
+
+const random = (x1, x2) => {
+  return Math.floor(x1 + Math.random() * (x2 - x1));
 };
 
 const getUserInput = (user) => {
@@ -49,7 +75,9 @@ const getUserInput = (user) => {
   return user.input;
 };
 
-const isCorrect = (input, index) => {
+const isCorrect = (input, pickQue) => {
+  const { riddles, index } = pickQue;
+
   return riddles[index].ans.some((n) => n === input);
 };
 
@@ -61,63 +89,91 @@ const isMouseInsideBox = (x1, x2, y1, y2) => {
   }
 };
 
-const getNewChance = (botton, user) => {
-  const { x, y, width, height } = botton.retry;
+const getNextChange = (user, pickQue, button) => {
+  if (button.isPressedNext) {
+    user.score++;
+    pickQue.riddles.splice(pickQue.index, 1);
+    pickQue.index = random(0, pickQue.riddles.length);
+    button.isPressedNext = false;
+  }
+};
+
+const getNewChance = (button, user, pickQue) => {
+  const { x, y, width, height } = button.retry;
 
   if (isMouseInsideBox(x, x + width, y, y + height)) {
-    r.PlaySound(botton.click);
+    r.PlaySound(button.click);
     user.input = "";
     user.hasAnswered = false;
     user.result = "";
+
+    getNextChange(user, pickQue, button);
   }
 };
 
-const drawBottons = (user, botton) => {
+const drawButtons = (user, button) => {
   if (user.hasAnswered) {
-    r.DrawRectangleRounded(botton.result, 0.2, 10, botton.colour);
-    r.DrawRectangleRounded(botton.next, 0.2, 10, botton.colour);
+    r.DrawRectangleRounded(button.result, 0.2, 10, button.colour);
+    r.DrawRectangleRounded(button.retry, 0.2, 10, button.colour);
   }
 };
 
-const drawText = (index, user, botton) => {
-  const shift = 10;
+const formateSentence = (string, screen) => {
+  const transformedSentence = [];
 
-  r.DrawText(user.input, 200, 200, 30, r.GOLD);
-  r.DrawText("Answer : ", 50, 200, 30, r.WHITE);
-  r.DrawText(riddles[index].riddle, 50, 100, 35, r.RAYWHITE);
+  let que = "";
+  const words = string.split(" ");
 
-  if (user.hasAnswered) {
-    if (isCorrect(user.input, index)) {
-      r.DrawText(
-        "correct",
-        botton.result.x + shift,
-        botton.result.y + shift,
-        25,
-        r.DARKGREEN,
-      );
-      r.DrawText(
-        "Next",
-        botton.retry.x + shift,
-        botton.retry.y + shift,
-        25,
-        r.DARKBROWN,
-      );
+  for (const word of words) {
+    if (r.MeasureText(que + word, 35) < screen.width - 200) {
+      que += word + " ";
     } else {
-      r.DrawText(
-        "incorrect",
-        botton.result.x + shift,
-        botton.result.y + shift,
-        25,
-        r.DARKGREEN,
-      );
-      r.DrawText(
-        "Retry",
-        botton.retry.x + shift,
-        botton.retry.y + shift,
-        25,
-        r.DARKBROWN,
-      );
+      que += word + "\n" + " ";
+      transformedSentence.push(que);
+      que = "";
     }
+  }
+  transformedSentence.push(que);
+
+  return transformedSentence.join("");
+};
+
+const drawText = (pickQue, user, screen) => {
+  const { riddles, index } = pickQue;
+
+  const question = formateSentence(riddles[index].riddle, screen);
+
+  r.DrawText(user.input, screen.width / 5.5, screen.height / 2.2, 30, r.GOLD);
+  r.DrawText("Answer : ", screen.width / 22, screen.height / 2.2, 30, r.WHITE);
+  r.DrawText(question, screen.width / 22, screen.height / 5.1, 35, r.RAYWHITE);
+  r.DrawText("score : ", screen.width / 1.37, screen.height / 25, 30, r.GREEN);
+  r.DrawText(
+    `${user.score}`,
+    screen.width / 1.2,
+    screen.height / 20,
+    25,
+    r.GOLD,
+  );
+};
+
+const drawResults = (pickQue, user, button, screen) => {
+  if (user.hasAnswered) {
+    isCorrect(user.input, pickQue, screen)
+      ? drawSuccessfulAttempt(button, screen)
+      : drawFailedAttempt(button, screen);
+  }
+};
+
+const drawOptions = (pickQue, user, button, screen) => {
+  if (user.hasAnswered) {
+    r.DrawRectangle(0, 0, screen.width, screen.height, {
+      r: 0,
+      g: 0,
+      b: 0,
+      a: 150,
+    });
+    drawButtons(user, button);
+    drawResults(pickQue, user, button, screen);
   }
 };
 
@@ -126,7 +182,7 @@ const update = (world) => {
     world.user.hasAnswered = true;
   }
 
-  getNewChance(world.botton, world.user);
+  getNewChance(world.button, world.user, world.pickQue);
 
   world.user.input = getUserInput(world.user);
 };
@@ -138,8 +194,9 @@ const draw = (world) => {
 
   r.DrawTextureEx(world.background, { x: 0, y: 0 }, 0, 0.6, r.WHITE);
 
-  drawBottons(world.user, world.botton);
-  drawText(world.index, world.user, world.botton);
+  drawText(world.pickQue, world.user, world.screen);
+
+  drawOptions(world.pickQue, world.user, world.button, world.screen);
 
   r.EndDrawing();
 };
