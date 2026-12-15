@@ -101,20 +101,7 @@ const updateGrid = (grid, shape, i, j) => {
   return grid;
 };
 
-const replaceGridValues = (shape) => {
-  //   const grid = matrics({ row: 5, column: 5 });
-  //   const row = 1;
-  //   const col = 1;
-  const trimmed = trimShape(shape, grid, row, col);
-
-  const areEqual = canFill(shape, trimmed);
-  fill(shape, grid, row, col);
-
-  return grid;
-};
-
 const main = (shape) => {
-  //   replaceGridValues(shape);
   /**
    * 1. collect mouse x and y = collecting i and j from console
    * 2. updateGrid(grid, shape, i and j)
@@ -123,5 +110,7 @@ const main = (shape) => {
 };
 
 main([[1]]);
+
+console.log(updateGrid(grid, [[1]], 4, 3));
 
 module.exports = { replaceGridValues };
