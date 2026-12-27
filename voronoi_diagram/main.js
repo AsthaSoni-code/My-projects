@@ -1,4 +1,6 @@
 const r = require("raylib");
+const { getSeedPoints } = require("./src/seeds.js");
+const { getMinDistance } = require("./src/utilities.js");
 
 const setup = () => {
   const screen = { width: 1100, height: 800, fps: 60 };
@@ -7,7 +9,19 @@ const setup = () => {
   r.InitWindow(screen.width, screen.height, "voronoi");
   r.SetTargetFPS(screen.fps);
 
-  const colors = [r.SKYBLUE, r.PINK, r.GOLD, r.MAROON, r.BLUE, r.ORANGE];
+  const colors = [
+    { r: 255, g: 173, b: 173, a: 255 },
+    { r: 255, g: 214, b: 165, a: 255 },
+    { r: 253, g: 255, b: 182, a: 255 },
+    { r: 202, g: 255, b: 191, a: 255 },
+    { r: 155, g: 246, b: 255, a: 255 },
+    { r: 160, g: 196, b: 255, a: 255 },
+    { r: 189, g: 178, b: 255, a: 255 },
+    { r: 255, g: 198, b: 255, a: 255 },
+    { r: 241, g: 192, b: 232, a: 255 },
+    { r: 208, g: 244, b: 222, a: 255 },
+  ];
+
   const seeds = getSeedPoints(screen, colors);
 
   console.log(seeds);
@@ -17,40 +31,10 @@ const setup = () => {
   return { screen, seeds, pixelSize, colors };
 };
 
-const euclideanDistance = (x1, y1, x2, y2) => {
-  return Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-};
-
-const getSeedPoints = (screen, colors) => {
-  const numOfSeed = 15;
-  const seed = [];
-  for (let i = 0; i < numOfSeed; i++) {
-    seed.push({
-      x: r.GetRandomValue(0, screen.width),
-      y: r.GetRandomValue(0, screen.height),
-      color: colors[r.GetRandomValue(0, colors.length - 1)],
-    });
-  }
-
-  return seed;
-};
-
-const drawRandomPoints = (seeds) => {
+const drawSeeds = (seeds) => {
   for (const seed of seeds) {
     r.DrawCircle(seed.x, seed.y, 5, r.BLACK);
   }
-};
-
-const getMinDistance = (row, column, seeds) => {
-  let min = Infinity;
-  let nearestSeed = seeds[0];
-  for (const seed of seeds) {
-    if (min > euclideanDistance(column, row, seed.x, seed.y)) {
-      min = euclideanDistance(column, row, seed.x, seed.y);
-      nearestSeed = seed;
-    }
-  }
-  return nearestSeed;
 };
 
 const drawPixels = (screen, pixelSize, seeds) => {
@@ -68,7 +52,7 @@ const draw = (world) => {
   r.ClearBackground(r.WHITE);
 
   drawPixels(world.screen, world.pixelSize, world.seeds);
-  drawRandomPoints(world.seeds);
+  drawSeeds(world.seeds);
 
   r.EndDrawing();
 };
