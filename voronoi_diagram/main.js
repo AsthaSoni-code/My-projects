@@ -1,6 +1,6 @@
 const r = require("raylib");
-const { getSeedPoints } = require("./src/seeds.js");
-const { getMinDistance } = require("./src/utilities.js");
+const { getSeedPoints, seedColours } = require("./src/seeds.js");
+const { getMinDistance, isInBoundary } = require("./src/utilities.js");
 
 const setup = () => {
   const screen = { width: 1100, height: 800, fps: 60 };
@@ -9,24 +9,13 @@ const setup = () => {
   r.InitWindow(screen.width, screen.height, "voronoi");
   r.SetTargetFPS(screen.fps);
 
-  const colors = [
-    { r: 255, g: 173, b: 173, a: 255 },
-    { r: 255, g: 214, b: 165, a: 255 },
-    { r: 253, g: 255, b: 182, a: 255 },
-    { r: 202, g: 255, b: 191, a: 255 },
-    { r: 155, g: 246, b: 255, a: 255 },
-    { r: 160, g: 196, b: 255, a: 255 },
-    { r: 189, g: 178, b: 255, a: 255 },
-    { r: 255, g: 198, b: 255, a: 255 },
-    { r: 241, g: 192, b: 232, a: 255 },
-    { r: 208, g: 244, b: 222, a: 255 },
-  ];
+  const colors = seedColours();
 
-  const seeds = getSeedPoints(screen, colors);
+  const seedConfig = { pixelSize: 1, numOfSeed: 30 };
 
-  const pixelSize = 1;
+  const seeds = getSeedPoints(screen, colors, seedConfig.numOfSeed);
 
-  return { screen, seeds, pixelSize, colors };
+  return { screen, seeds, seedConfig, colors };
 };
 
 const drawSeeds = (seeds) => {
@@ -40,17 +29,25 @@ const drawPixels = (screen, pixelSize, seeds) => {
     for (let row = 0; row < screen.height; row += pixelSize) {
       const nearestSeed = getMinDistance(row, column, seeds);
 
-      // r.DrawCircle(column, row, 5, nearestSeed.color);
       r.DrawRectangle(column, row, pixelSize, pixelSize, nearestSeed.color);
     }
   }
+};
+
+const update = (world) => {
+  world.seeds.forEach((seed) => {
+    if (isInBoundary(seed.x, world.screen.width)) {
+      seed.speed = -seed.speed;
+    }
+    seed.x += seed.speed;
+  });
 };
 
 const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(r.WHITE);
 
-  drawPixels(world.screen, world.pixelSize, world.seeds);
+  drawPixels(world.screen, world.seedConfig.pixelSize, world.seeds);
   drawSeeds(world.seeds);
 
   r.EndDrawing();
@@ -58,6 +55,7 @@ const draw = (world) => {
 
 const loop = (world) => {
   while (!r.WindowShouldClose()) {
+    update(world);
     draw(world);
   }
 };
