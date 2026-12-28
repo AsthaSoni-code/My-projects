@@ -24,8 +24,6 @@ const setup = () => {
 
   const seeds = getSeedPoints(screen, colors);
 
-  console.log(seeds);
-
   const pixelSize = 1;
 
   return { screen, seeds, pixelSize, colors };
@@ -42,6 +40,7 @@ const drawPixels = (screen, pixelSize, seeds) => {
     for (let row = 0; row < screen.height; row += pixelSize) {
       const nearestSeed = getMinDistance(row, column, seeds);
 
+      // r.DrawCircle(column, row, 5, nearestSeed.color);
       r.DrawRectangle(column, row, pixelSize, pixelSize, nearestSeed.color);
     }
   }
