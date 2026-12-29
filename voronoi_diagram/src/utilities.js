@@ -14,8 +14,8 @@ const getMinDistance = (row, column, seeds) => {
   let min = Infinity;
   let nearestSeed = seeds[0];
   for (const seed of seeds) {
-    const distance = euclideanDistance(column, row, seed.x, seed.y);
-    // const distance = manhattanDistance(column, row, seed.x, seed.y);
+    // const distance = euclideanDistance(column, row, seed.x, seed.y);
+    const distance = manhattanDistance(column, row, seed.x, seed.y);
     if (min > distance) {
       min = distance;
       nearestSeed = seed;

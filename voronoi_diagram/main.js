@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { getSeedPoints, seedColours } = require("./src/seeds.js");
+const { getSeedPoints } = require("./src/seeds.js");
 const { getMinDistance, isInBoundary } = require("./src/utilities.js");
 
 const setup = () => {
@@ -9,13 +9,9 @@ const setup = () => {
   r.InitWindow(screen.width, screen.height, "voronoi");
   r.SetTargetFPS(screen.fps);
 
-  const colors = seedColours();
+  const seeds = getSeedPoints(screen, 25);
 
-  const seedConfig = { pixelSize: 1, numOfSeed: 30 };
-
-  const seeds = getSeedPoints(screen, colors, seedConfig.numOfSeed);
-
-  return { screen, seeds, seedConfig, colors };
+  return { screen, seeds };
 };
 
 const drawSeeds = (seeds) => {
@@ -24,21 +20,21 @@ const drawSeeds = (seeds) => {
   }
 };
 
-const drawPixels = (screen, pixelSize, seeds) => {
-  for (let column = 0; column < screen.width; column += pixelSize) {
-    for (let row = 0; row < screen.height; row += pixelSize) {
+const drawPixels = (screen, seeds) => {
+  for (let column = 0; column < screen.width; column++) {
+    for (let row = 0; row < screen.height; row++) {
       const nearestSeed = getMinDistance(row, column, seeds);
 
-      r.DrawRectangle(column, row, pixelSize, pixelSize, nearestSeed.color);
+      r.DrawPixel(column, row, nearestSeed.color);
     }
   }
 };
 
 const update = (world) => {
   world.seeds.forEach((seed) => {
-    if (isInBoundary(seed.x, world.screen.width)) {
-      seed.speed = -seed.speed;
-    }
+    seed.speed = isInBoundary(seed.x, world.screen.width)
+      ? -seed.speed
+      : seed.speed;
     seed.x += seed.speed;
   });
 };
@@ -47,7 +43,7 @@ const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(r.WHITE);
 
-  drawPixels(world.screen, world.seedConfig.pixelSize, world.seeds);
+  drawPixels(world.screen, world.seeds);
   drawSeeds(world.seeds);
 
   r.EndDrawing();
