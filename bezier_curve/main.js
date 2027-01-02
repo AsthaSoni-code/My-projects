@@ -4,15 +4,21 @@ const setup = () => {
   const screen = { width: 700, height: 600, fps: 60 };
 
   r.SetTraceLogLevel(r.LOG_NONE);
-  r.InitWindow(screen.width, screen.height, "rug game");
+  r.InitWindow(screen.width, screen.height, "Bezier Curve");
   r.SetTargetFPS(screen.fps);
 
   const line = { start: { x: 200, y: 200 }, end: { x: 370, y: 400 } };
 
-  const pointX = getPoints(line.start.x, line.end.x, 20, 1);
-  const pointY = getPoints(line.start.y, line.end.y, 20, 1);
+  const numOfPoints = 200;
 
-  return { line, pointX, pointY };
+  const pointXArray = getPoints(line.start.x, line.end.x, numOfPoints, 1);
+  const pointYArray = getPoints(line.start.y, line.end.y, numOfPoints, 1);
+
+  const index = 0;
+
+  const pointPos = { x: pointXArray[index], y: pointYArray[index] };
+
+  return { line, pointXArray, pointYArray, pointPos, index };
 };
 
 const lerp = (a, b, t) => {
@@ -21,34 +27,37 @@ const lerp = (a, b, t) => {
 };
 
 const getPoints = (start, end, n, t) => {
-  const parts = t / n;
+  const parts = t / (n - 1);
   const points = [];
 
   for (let i = 0; i < t; i += parts) {
+    console.log(parts, i);
+
     points.push(lerp(start, end, i));
   }
   return points;
 };
 
-const drawPoint = (pointX, pointY) => {
-  for (let i = 0; i < pointX.length; i++) {
-    console.log(pointX[0], pointY[0]);
-    r.DrawCircle(pointX[i], pointY[i], 10, r.RED); // update x and y
-  }
+const drawPoint = (pointPos) => {
+  r.DrawCircle(pointPos.x, pointPos.y, 10, r.RED);
 };
 
 const update = (world) => {
-  const { pointX, pointY } = world;
+  if (world.index < world.pointXArray.length - 1) {
+    world.index++;
+  }
+  world.pointPos.x = world.pointXArray[world.index];
+  world.pointPos.y = world.pointYArray[world.index];
 };
 
 const draw = (world) => {
-  const { line, pointX, pointY } = world;
+  const { line } = world;
 
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
   r.DrawLineEx(line.start, line.end, 4, r.WHITE);
-  drawPoint(pointX, pointY);
+  drawPoint(world.pointPos);
   r.EndDrawing();
 };
 
